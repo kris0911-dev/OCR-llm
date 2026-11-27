@@ -7,3 +7,6 @@ local.properties
 *.iml
 captures/
 .cxx/
+
+# Offline build bundle (about 3 GB; see build-offline.cmd)
+offline/
