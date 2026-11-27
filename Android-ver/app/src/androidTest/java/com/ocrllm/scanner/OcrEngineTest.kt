@@ -31,6 +31,17 @@ class OcrEngineTest {
   @Test fun koreanTiny() = compare(Language.KOREAN, "tiny")
   @Test fun multilingualTiny() = compare(Language.MULTI, "tiny")
 
+  // Russian / German / French pages live in testimg/<language>/ (natural sentences).
+  @Test fun russianMedium() = compare(Language.RUSSIAN, "medium")
+  @Test fun russianSmall() = compare(Language.RUSSIAN, "small")
+  @Test fun russianTiny() = compare(Language.RUSSIAN, "tiny")
+  @Test fun germanMedium() = compare(Language.GERMAN, "medium")
+  @Test fun germanSmall() = compare(Language.GERMAN, "small")
+  @Test fun germanTiny() = compare(Language.GERMAN, "tiny")
+  @Test fun frenchMedium() = compare(Language.FRENCH, "medium")
+  @Test fun frenchSmall() = compare(Language.FRENCH, "small")
+  @Test fun frenchTiny() = compare(Language.FRENCH, "tiny")
+
   /** Page detection + flattening on the camera-like images, then OCR. */
   @Test
   fun scanCameraPages() {
@@ -57,7 +68,9 @@ class OcrEngineTest {
   @Test
   fun dictionarySizesMatchModels() {
     for ((model, size) in listOf(
-      "korean_PP-OCRv5_mobile_rec" to 11947, "PP-OCRv6_tiny_rec" to 6906, "PP-OCRv6_small_rec" to 18710,
+      "korean_PP-OCRv5_mobile_rec" to 11947, "eslav_PP-OCRv5_mobile_rec" to 519,
+      "latin_PP-OCRv5_mobile_rec" to 838,
+      "PP-OCRv6_tiny_rec" to 6906, "PP-OCRv6_small_rec" to 18710,
     )) {
       if (OcrEngine.isModelBundled(app, model)) {
         assertEquals(model, size, OcrEngine.loadCharacters(app, model).size)
@@ -71,10 +84,14 @@ class OcrEngineTest {
       return
     }
     val lang = language.name.lowercase(Locale.US)
+    val pages = if (language == Language.KOREAN || language == Language.MULTI) images() else images("testimg/$lang")
+    val goldens = testAssets.list("expected")!!.count { it.startsWith("${lang}_${tier}_") }
+    assertTrue("no test pages for $lang", pages.isNotEmpty())
+    assertEquals("test pages vs goldens for $lang $tier", goldens, pages.size)
     // detMaxSide = 4000 reproduces the desktop pipeline (no downscaling of these pages).
     OcrEngine(app, language, tier, detMaxSide = Images.MAX_SIDE).use { engine ->
       val stats = Stats()
-      for ((name, image) in images()) {
+      for ((name, image) in pages) {
         stats.add(name, engine.recognize(image, 0.5f), read("expected/${lang}_${tier}_$name.txt"))
         image.release()
       }
@@ -113,9 +130,9 @@ class OcrEngineTest {
     }
   }
 
-  private fun images(): List<Pair<String, Mat>> =
-    testAssets.list("testimg")!!.filter { it.endsWith(".png") }.sorted().map { file ->
-      val bitmap = testAssets.open("testimg/$file").use { BitmapFactory.decodeStream(it) }
+  private fun images(dir: String = "testimg"): List<Pair<String, Mat>> =
+    testAssets.list(dir)!!.filter { it.endsWith(".png") }.sorted().map { file ->
+      val bitmap = testAssets.open("$dir/$file").use { BitmapFactory.decodeStream(it) }
       file.removeSuffix(".png") to Images.bitmapToBgr(bitmap)
     }
 

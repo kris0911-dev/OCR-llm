@@ -77,8 +77,9 @@ abstract class BundleOcrModels : DefaultTask() {
 }
 
 val ocrTiers = providers.gradleProperty("ocrTiers").get().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+// Dedicated recognizers shared by all tiers (see Language in OcrEngine.kt)
 val ocrModelNames = ocrTiers.flatMap { listOf("PP-OCRv6_${it}_det", "PP-OCRv6_${it}_rec") } +
-  "korean_PP-OCRv5_mobile_rec"
+  listOf("korean_PP-OCRv5_mobile_rec", "eslav_PP-OCRv5_mobile_rec", "latin_PP-OCRv5_mobile_rec")
 val ocrModelsDir = rootProject.layout.projectDirectory.dir(providers.gradleProperty("ocrModelsDir").get())
 
 val bundleOcrModels = tasks.register<BundleOcrModels>("bundleOcrModels") {

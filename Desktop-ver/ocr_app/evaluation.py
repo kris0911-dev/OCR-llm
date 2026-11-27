@@ -1,4 +1,4 @@
-"""Accuracy / latency metrics and a synthetic Korean+English test set.
+"""Accuracy / latency metrics and synthetic test sets (Korean+English, RU, DE, FR).
 
 No GUI dependencies - reusable by the Android version.
 """
@@ -156,19 +156,80 @@ EN_SENTENCES = [
     "Meeting room B, 3rd floor, 10:30 AM",
 ]
 
+# Natural sentences for the dedicated-language synthetic sets. Non-ASCII
+# letters are written as escapes so the source stays ASCII-only.
+RU_SENTENCES = [
+    "\u0421\u0447\u0451\u0442 \u2116 2026-0042 \u043e\u0442 15 \u043c\u0430\u0440\u0442\u0430",
+    "\u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435: 12 480,50 \u0440\u0443\u0431.",
+    "\u0421\u044a\u0435\u0448\u044c \u0436\u0435 \u0435\u0449\u0451 \u044d\u0442\u0438\u0445 \u043c\u044f\u0433\u043a\u0438\u0445 \u0444\u0440\u0430\u043d\u0446\u0443\u0437\u0441\u043a\u0438\u0445 \u0431\u0443\u043b\u043e\u043a, \u0434\u0430 \u0432\u044b\u043f\u0435\u0439 \u0447\u0430\u044e.",
+    "\u0428\u0438\u0440\u043e\u043a\u0430\u044f \u044d\u043b\u0435\u043a\u0442\u0440\u0438\u0444\u0438\u043a\u0430\u0446\u0438\u044f \u044e\u0436\u043d\u044b\u0445 \u0433\u0443\u0431\u0435\u0440\u043d\u0438\u0439",
+    "\u0412\u0441\u0442\u0440\u0435\u0447\u0430 \u0432 \u043a\u0430\u0431\u0438\u043d\u0435\u0442\u0435 \u0411, 3-\u0439 \u044d\u0442\u0430\u0436, 10:30",
+    "\u041f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u043e\u0442\u0441\u043a\u0430\u043d\u0438\u0440\u0443\u0439\u0442\u0435 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442.",
+    "\u0413\u0420\u0423\u0417\u041e\u041f\u041e\u041b\u0423\u0427\u0410\u0422\u0415\u041b\u042c: \u041e\u041e\u041e \u00ab\u0421\u0415\u0412\u0415\u0420\u00bb, \u0418\u041d\u041d 7701234567",
+    "\u0426\u0435\u043d\u0430 \u0437\u0430 \u0448\u0442\u0443\u043a\u0443 \u2014 99 \u0440\u0443\u0431., \u0432\u0441\u0435\u0433\u043e 7 \u0448\u0442.",
+    "\u0425\u0440\u0430\u043d\u0438\u0442\u044c \u0432 \u0441\u0443\u0445\u043e\u043c \u043c\u0435\u0441\u0442\u0435 \u043f\u0440\u0438 t \u043e\u0442 +5 \u0434\u043e +25",
+    "\u042e\u0420\u0418\u0414\u0418\u0427\u0415\u0421\u041a\u0418\u0419 \u0410\u0414\u0420\u0415\u0421: \u0443\u043b. \u041b\u0435\u043d\u0438\u043d\u0430, \u0434. 14, \u043a\u0432. 3",
+]
 
-def _find_font(font_path: str | None) -> str:
+DE_SENTENCES = [
+    "Rechnung Nr. 2026-0042 vom 15. M\u00e4rz",
+    "Gesamtbetrag: 1.284,50 \u20ac inkl. MwSt.",
+    "Zw\u00f6lf Boxk\u00e4mpfer jagen Viktor quer \u00fcber den gro\u00dfen Sylter Deich.",
+    "Stra\u00dfe und Hausnummer: Hauptstra\u00dfe 17",
+    "Bitte scannen Sie das Dokument und speichern Sie es.",
+    "\u00d6FFNUNGSZEITEN: Montag bis Freitag, 9:00 bis 18:00 Uhr",
+    "Besprechungsraum B, 3. Stock, Gr\u00fc\u00dfe aus M\u00fcnchen",
+    "\u00dcBERWEISUNG an: K\u00fchne & S\u00f6hne GmbH",
+    "Lieferung erfolgt gem\u00e4\u00df den Gesch\u00e4ftsbedingungen.",
+    "\u00c4nderungen vorbehalten, Stand: 01.09.2026",
+]
+
+FR_SENTENCES = [
+    "Facture n\u00b0 2026-0042 du 15 mars",
+    "Montant total : 1 284,50 \u20ac TTC",
+    "Voix ambigu\u00eb d\u2019un c\u0153ur qui, au z\u00e9phyr, pr\u00e9f\u00e8re les jattes de kiwis.",
+    "\u00c0 l\u2019attention du service comptabilit\u00e9",
+    "Veuillez num\u00e9riser le document et l\u2019enregistrer.",
+    "Salle de r\u00e9union B, 3e \u00e9tage, 10 h 30",
+    "\u00ab Ma\u00eetre corbeau, sur un arbre perch\u00e9 \u00bb",
+    "\u0152UVRE COMPL\u00c8TE : No\u00ebl \u00e0 l\u2019h\u00f4tel, d\u00e9j\u00e0 pay\u00e9",
+    "Na\u00efvet\u00e9, fa\u00e7ade, s\u0153ur, \u00e9l\u00e8ve, for\u00eat, o\u00f9",
+    "\u00c9TABLISSEMENT : Caf\u00e9 de la Gare, 12 rue de l\u2019\u00c9glise",
+]
+
+SENTENCES = {"russian": RU_SENTENCES, "german": DE_SENTENCES, "french": FR_SENTENCES}
+
+
+KOREAN_FONTS = [
+    r"C:\Windows\Fonts\malgun.ttf",                              # Windows
+    "/System/Library/Fonts/AppleSDGothicNeo.ttc",                # macOS
+    "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",           # Linux
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+]
+# Latin + Cyrillic (incl. guillemets, numero sign, euro, typographic apostrophe)
+EUROPEAN_FONTS = [
+    r"C:\Windows\Fonts\arial.ttf",                               # Windows
+    r"C:\Windows\Fonts\segoeui.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",              # macOS
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",           # Linux
+]
+
+
+def _find_font(font_path: str | None, lang: str = "korean") -> str:
     candidates = [font_path] if font_path else []
-    candidates += [
-        r"C:\Windows\Fonts\malgun.ttf",                              # Windows
-        "/System/Library/Fonts/AppleSDGothicNeo.ttc",                # macOS
-        "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",           # Linux
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    ]
+    candidates += EUROPEAN_FONTS if lang in SENTENCES else KOREAN_FONTS
     for c in candidates:
         if c and Path(c).exists():
             return c
-    raise FileNotFoundError("No Korean font found; pass --font path/to/font.ttf")
+    raise FileNotFoundError(f"No font for '{lang}' found; pass --font path/to/font.ttf")
+
+
+def page_line(lang: str, rng: random.Random) -> str:
+    """One line of synthetic page text for ``lang``."""
+    if lang in SENTENCES:
+        return rng.choice(SENTENCES[lang])
+    # Korean (and the PP-OCRv6 multilingual profile, kept as before)
+    return korean_line(rng) if rng.random() < 0.75 else rng.choice(EN_SENTENCES)
 
 
 def _camera_like(page: np.ndarray, rng: random.Random) -> np.ndarray:
@@ -195,18 +256,21 @@ def _camera_like(page: np.ndarray, rng: random.Random) -> np.ndarray:
 
 
 def synthetic_set(n: int, seed: int = 0, font_path: str | None = None,
-                  camera: bool = True) -> list[Sample]:
-    """``n`` rendered pages with known text (+ camera-like copies if ``camera``)."""
+                  camera: bool = True, lang: str = "korean") -> list[Sample]:
+    """``n`` rendered pages with known text (+ camera-like copies if ``camera``).
+
+    Russian / German / French pages use natural sentences of that language;
+    any other ``lang`` gets the Korean+English mix.
+    """
     from PIL import Image, ImageDraw, ImageFont
 
-    font_file = _find_font(font_path)
+    font_file = _find_font(font_path, lang)
     rng = random.Random(seed)
     samples = []
     for i in range(n):
         size = rng.choice([16, 20, 24, 30, 36, 44])  # small sizes separate the tiers
         font = ImageFont.truetype(font_file, size)
-        lines = [korean_line(rng) if rng.random() < 0.75 else rng.choice(EN_SENTENCES)
-                 for _ in range(rng.randint(4, 10))]
+        lines = [page_line(lang, rng) for _ in range(rng.randint(4, 10))]
         width = max(int(font.getlength(t)) for t in lines) + 120
         height = int(len(lines) * size * 1.9) + 100
         img = Image.new("RGB", (width, height), "white")

@@ -1,6 +1,6 @@
 # PP-OCRv6 Scanner: Android version
 
-Android port of [`Desktop-ver`](../Desktop-ver). It uses the same PP-OCRv6 and Korean models and the same
+Android port of [`Desktop-ver`](../Desktop-ver). It uses the same PP-OCRv6, Korean, East Slavic and Latin models and the same
 pipeline, and it runs fully offline on the phone with
 [ONNX Runtime](https://onnxruntime.ai) and OpenCV. Written in Kotlin, built with Android Studio.
 
@@ -8,8 +8,9 @@ pipeline, and it runs fully offline on the phone with
 - **Camera scan**: live preview with page-edge detection, perspective flattening, and optional
   auto-capture when the page holds still. Tap **Scan** to capture.
 - **Image input**: **Gallery** (system photo picker), or **Share** an image to the app from any other app.
-- **Korean support** (Korean recognizer + PP-OCRv6 detector), plus the PP-OCRv6 multilingual model for
-  Chinese, English, Japanese and Latin-script languages.
+- **Korean, Russian, German and French** modes (the PP-OCRv6 detector with PaddleOCR's dedicated Korean,
+  East Slavic and Latin recognizers), plus the PP-OCRv6 multilingual model for Chinese, English, Japanese
+  and Latin-script languages.
 - Model tier (medium / small / tiny) and detection size are selectable. Inference runs on the CPU
   (ONNX Runtime). The XNNPACK and NNAPI accelerators were tried: XNNPACK crashes on these models,
   and NNAPI can't run their dynamic input shapes.
@@ -17,8 +18,8 @@ pipeline, and it runs fully offline on the phone with
 - Settings are remembered. Portrait and landscape/tablet layouts.
 
 ## Install the prebuilt APK
-`release/PP-OCRv6-Scanner.apk` (264 MB; Android 9+, arm64 phones and x86_64 emulators; stored with Git LFS).
-Most of the size is the bundled models, so it works offline. Build with `-PocrTiers=small,tiny` for an APK about 120 MB smaller.
+`release/PP-OCRv6-Scanner.apk` (about 360 MB; Android 9+, arm64 phones and x86_64 emulators; stored with Git LFS).
+Most of the size is the bundled models, so it works offline. Build with `-PocrTiers=small,tiny` for an APK about 130 MB smaller.
 ```powershell
 adb install -r release\PP-OCRv6-Scanner.apk
 ```
@@ -37,7 +38,7 @@ Options in `gradle.properties` (or `-P` on the command line):
 
 | property | default | meaning |
 |---|---|---|
-| `ocrTiers` | `medium,small,tiny` | detector tiers to bundle. `small,tiny` makes the APK about 120 MB smaller |
+| `ocrTiers` | `medium,small,tiny` | detector tiers to bundle. `small,tiny` makes the APK about 130 MB smaller |
 | `ocrModelsDir` | `../Desktop-ver/models` | where the models are read from |
 
 Command line (uses Android Studio's JDK):
@@ -63,19 +64,23 @@ text as `Desktop-ver`:
 | reading order | `engine._reading_order` | `OcrEngine.readingOrder` |
 
 The instrumented test (`OcrEngineTest`) runs the app's engine on 12 Korean+English test pages
-(clean and camera-like) and compares the result with the desktop app's output for the same pages
-(`androidTest/assets/expected`). Results on an x86_64 Android 14 emulator:
+and 6 pages each of Russian, German and French (clean and camera-like), and compares the result
+with the desktop app's output for the same pages (`androidTest/assets/expected`). Results on the MuMu emulator (x86_64, Android 15) on a desktop PC:
 
 | config | pages identical to desktop | mean time / page (emulator) |
 |---|---|---|
-| Korean, medium | 12 / 12 | 9.2 s |
-| Korean, small | 12 / 12 | 2.8 s |
-| Korean, tiny | 12 / 12 | 0.6 s |
-| Multilingual, tiny | 12 / 12 | 0.4 s |
-| camera pages: page detection + flatten + OCR (small) | 6 / 6, corners within 1 px | 0.6 s |
+| Korean, medium / small / tiny | 12 / 12 each | 0.63 / 0.26 / 0.24 s |
+| Russian, medium / small / tiny | 6 / 6 each | 0.54 / 0.26 / 0.26 s |
+| German, medium / small / tiny | 6 / 6 each | 0.65 / 0.32 / 0.29 s |
+| French, medium / small / tiny | 6 / 6 each | 0.51 / 0.23 / 0.26 s |
+| Multilingual, tiny | 12 / 12 | 0.10 s |
+| camera pages: page detection + flatten + OCR (small) | 6 / 6, corners within 1 px | 0.26 s |
 
-Emulator timings only show the relative speed of the tiers; a recent phone is usually faster. The app
-defaults to **small**: it's about 3x faster than medium and gave the same text on these pages.
+The Russian, German and French pages and goldens come from `Desktop-ver/make_android_fixtures.py`.
+
+Emulator timings only show the relative speed of the tiers; the emulator runs on a desktop CPU, so a phone
+is usually slower. The app defaults to **small**: it's about 2-3x faster than medium and gave the same text
+on these pages.
 
 **Detection size**: the desktop app runs detection at full resolution (up to 4000 px). On a phone the
 default is 1920 px for speed. Choose "4000 px (same as desktop)" for identical results on large images.

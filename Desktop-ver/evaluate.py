@@ -9,6 +9,9 @@ Examples
   python evaluate.py --data path/to/folder --scan
 
   python evaluate.py --tiers medium --devices gpu:0 cpu --synthetic 20 --out results.csv
+
+  # synthetic Russian / German / French pages (natural sentences)
+  python evaluate.py --lang russian --devices cpu
 """
 import argparse
 import csv
@@ -48,7 +51,7 @@ def parse_args():
     p.add_argument("--engine", default="auto", choices=ENGINES)
     p.add_argument("--runs", type=int, default=1, help="repeat each image N times for latency")
     p.add_argument("--min-score", type=float, default=0.5)
-    p.add_argument("--font", help="Korean TTF for synthetic pages")
+    p.add_argument("--font", help="TTF for synthetic pages (must cover the --lang script)")
     p.add_argument("--out", help="write results to .csv")
     return p.parse_args()
 
@@ -109,7 +112,7 @@ def main():
             sys.exit(f"No images found in {args.data}")
     else:
         samples = synthetic_set(args.synthetic, font_path=args.font,
-                                camera=not args.no_camera)
+                                camera=not args.no_camera, lang=args.lang)
     truth_count = sum(s.truth is not None for s in samples)
     print(f"{len(samples)} images ({truth_count} with ground truth)")
 

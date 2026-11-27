@@ -2,9 +2,9 @@
 
 Run once on a machine with internet; afterwards copy/commit the models folder.
 
-  python download_models.py                  # everything (Paddle + ONNX, ~360 MB)
-  python download_models.py --formats paddle # CPU only (~180 MB)
-  python download_models.py --tiers medium   # only the medium tier (+ Korean)
+  python download_models.py                  # everything (Paddle + ONNX, ~400 MB)
+  python download_models.py --formats paddle # CPU only (~200 MB)
+  python download_models.py --tiers medium   # only the medium tier (+ Korean, Russian, Latin)
 """
 import argparse
 import shutil
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from huggingface_hub import hf_hub_download
 
-from ocr_app.engine import KOREAN_REC_MODEL, MODELS_DIR, TIERS
+from ocr_app.engine import EXTRA_REC_MODELS, MODELS_DIR, TIERS
 
 # Files to take from each repo. inference.yml/json come from the Paddle repo
 # (the ONNX repos only add inference.onnx to the same folder).
@@ -23,7 +23,7 @@ OPTIONAL = {"config.json"}  # only some repos have it
 
 def model_names(tiers) -> list[str]:
     names = [f"PP-OCRv6_{t}_{kind}" for t in tiers for kind in ("det", "rec")]
-    return names + [KOREAN_REC_MODEL]
+    return names + list(EXTRA_REC_MODELS)
 
 
 def fetch(repo: str, filename: str, dest: Path) -> str:

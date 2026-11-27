@@ -9,6 +9,13 @@ PP-OCRv6 (medium / small) recognizes Simplified & Traditional Chinese, English,
 Japanese and 46 Latin-script languages, but NOT Korean. For Korean we keep the
 PP-OCRv6 text *detector* (language-agnostic) and pair it with PaddleOCR's
 dedicated Korean recognizer, which also reads English letters and digits.
+
+PP-OCRv6 has no Cyrillic either, so Russian uses PaddleOCR's East Slavic
+recognizer (Russian / Ukrainian / Belarusian + Latin letters and digits).
+German and French use PaddleOCR's Latin recognizer: on our test pages it reads
+them at least as accurately as PP-OCRv6 on every tier, and French much better
+(0.1-0.2% vs 1-2% CER).
+Its dictionary holds all their letters except the rare capital sharp s (U+1E9E).
 """
 from __future__ import annotations
 
@@ -25,6 +32,8 @@ TIERS = ("medium", "small", "tiny")
 ENGINES = ("auto", "paddle", "onnxruntime", "transformers")
 
 KOREAN_REC_MODEL = "korean_PP-OCRv5_mobile_rec"
+RUSSIAN_REC_MODEL = "eslav_PP-OCRv5_mobile_rec"
+LATIN_REC_MODEL = "latin_PP-OCRv5_mobile_rec"
 
 # Bundled models (see download_models.py). Override with OCR_MODELS_DIR.
 MODELS_DIR = Path(os.environ.get("OCR_MODELS_DIR",
@@ -51,7 +60,14 @@ class LanguageProfile:
 LANGUAGES: dict[str, LanguageProfile] = {
     "korean": LanguageProfile("Korean (+English)", KOREAN_REC_MODEL),
     "multi": LanguageProfile("PP-OCRv6 multilingual (CN/EN/JP/Latin)", None),
+    "russian": LanguageProfile("Russian (+English)", RUSSIAN_REC_MODEL),
+    "german": LanguageProfile("German", LATIN_REC_MODEL),
+    "french": LanguageProfile("French", LATIN_REC_MODEL),
 }
+
+# Dedicated recognizers shared by all tiers (bundled once, see download_models.py).
+EXTRA_REC_MODELS: tuple[str, ...] = tuple(dict.fromkeys(
+    p.rec_model for p in LANGUAGES.values() if p.rec_model))
 
 
 def _paddle_cuda_count() -> int:

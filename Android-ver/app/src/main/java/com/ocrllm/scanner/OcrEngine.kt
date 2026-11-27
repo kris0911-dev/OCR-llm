@@ -24,11 +24,19 @@ import kotlin.math.max
  * PP-OCRv6 recognizers cover Chinese, English, Japanese and Latin scripts, but
  * not Korean. Korean mode pairs the PP-OCRv6 detector (language-agnostic) with
  * PaddleOCR's dedicated Korean recognizer, which also reads English and digits.
+ * Russian works the same way with the East Slavic recognizer, and German and
+ * French with the Latin one (more accurate on them than PP-OCRv6, see the
+ * desktop README).
+ *
+ * New entries go at the end: the settings store the spinner position.
  */
 enum class Language(val label: String, val recModel: String?) {
   KOREAN("Korean (+English)", "korean_PP-OCRv5_mobile_rec"),
   // null -> use the PP-OCRv6 recognizer of the selected tier
   MULTI("PP-OCRv6 multilingual (CN/EN/JP/Latin)", null),
+  RUSSIAN("Russian (+English)", "eslav_PP-OCRv5_mobile_rec"),
+  GERMAN("German", "latin_PP-OCRv5_mobile_rec"),
+  FRENCH("French", "latin_PP-OCRv5_mobile_rec"),
 }
 
 val TIERS = listOf("medium", "small", "tiny")
