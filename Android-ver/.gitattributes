@@ -1,2 +1,4 @@
 release/*.apk filter=lfs diff=lfs merge=lfs -text
 *.jar binary
+# Test goldens are compared byte for byte on the device: keep LF on every checkout.
+app/src/androidTest/assets/expected/*.txt text eol=lf
