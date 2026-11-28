@@ -1,1 +1,4 @@
 *.apk
+
+# Local leftovers of the removed Python app
+Desktop-ver/
