@@ -13,7 +13,7 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
     android:background="@color/paper_2"
-    android:maxLines="2"
+    android:maxLines="3"
     android:paddingHorizontal="10dp"
     android:paddingVertical="8dp"
     android:text="@string/status_ready"
@@ -42,11 +42,11 @@
       android:text="@string/scan" />
 
     <com.google.android.material.button.MaterialButton
-      android:id="@+id/gallery_button"
+      android:id="@+id/open_button"
       style="?attr/materialButtonOutlinedStyle"
       android:layout_width="0dp"
       android:layout_height="48dp"
       android:layout_weight="1"
-      android:text="@string/gallery" />
+      android:text="@string/open" />
   </LinearLayout>
 </LinearLayout>

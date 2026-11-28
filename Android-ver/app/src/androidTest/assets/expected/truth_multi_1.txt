@@ -1,0 +1,7 @@
+Hotel Information / 酒店信息
+Welcome! Check-in from 14:00, check-out until 11:00.
+欢迎光临！入住时间为下午两点，退房时间为上午十一点。
+Добро пожаловать! Завтрак подаётся с 7:00 до 10:30.
+Willkommen! Das Frühstück wird im Erdgeschoss serviert.
+Bienvenue ! Le petit-déjeuner est servi au rez-de-chaussée.
+Wi-Fi: Hotel_Guest  Password: 2026-ocr

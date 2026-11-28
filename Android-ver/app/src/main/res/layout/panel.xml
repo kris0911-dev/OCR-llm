@@ -83,6 +83,12 @@
     <Spinner android:id="@+id/language_spinner" style="@style/SettingValue" />
   </LinearLayout>
 
+  <com.google.android.material.materialswitch.MaterialSwitch
+    android:id="@+id/auto_language_switch"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="@string/auto_language" />
+
   <LinearLayout style="@style/SettingRow">
     <TextView style="@style/SettingLabel" android:text="@string/model_tier" />
     <Spinner android:id="@+id/tier_spinner" style="@style/SettingValue" />
