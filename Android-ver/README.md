@@ -1,16 +1,23 @@
 # PP-OCRv6 Scanner: Android version
 
-Android port of [`Desktop-ver`](../Desktop-ver). It uses the same PP-OCRv6, Korean, East Slavic and Latin models and the same
+Android app for PP-OCRv6 text recognition. It uses the same PP-OCRv6, Korean, East Slavic and Latin models and the same
 pipeline, and it runs fully offline on the phone with
-[ONNX Runtime](https://onnxruntime.ai) and OpenCV. Written in Kotlin, built with Android Studio.
+[ONNX Runtime](https://onnxruntime.ai) and OpenCV. Written in Java, built with Android Studio.
 
 ## Features
 - **Camera scan**: live preview with page-edge detection, perspective flattening, and optional
   auto-capture when the page holds still. Tap **Scan** to capture.
-- **Image input**: **Gallery** (system photo picker), or **Share** an image to the app from any other app.
+- **Image input**: **Open** > **Photos** (system photo picker), **Files** (any image file, e.g. in
+  Downloads or a cloud drive), or **Sample images** (20 bundled test pages: Korean, Russian, German,
+  French, and mixed EN/CN/RU/DE/FR; picking one also selects the language that reads it, unless
+  auto language is on). Or **Share** an image to the app from any other app.
 - **Korean, Russian, German and French** modes (the PP-OCRv6 detector with PaddleOCR's dedicated Korean,
   East Slavic and Latin recognizers), plus the PP-OCRv6 multilingual model for Chinese, English, Japanese
   and Latin-script languages.
+- **Auto-detect language per line** (optional switch under Language): every text line is read by the
+  Korean, multilingual, Latin and East Slavic recognizers, and the best reading is kept, so mixed pages
+  (e.g. Chinese and Russian lines together) come out right. The status line shows how many lines each
+  recognizer won. Recognition takes about 3-4x longer.
 - Model tier (medium / small / tiny) and detection size are selectable. Inference runs on the CPU
   (ONNX Runtime). The XNNPACK and NNAPI accelerators were tried: XNNPACK crashes on these models,
   and NNAPI can't run their dynamic input shapes.
@@ -27,19 +34,32 @@ Or copy the file to the phone and open it (allow "Install unknown apps" for your
 The APK is signed with a local debug key, so it installs directly. Use your own key before publishing it to a store.
 
 ## Build with Android Studio
-1. Make sure `../Desktop-ver/models` holds the models. They're in this repo via **Git LFS**
-   (`git lfs install` before cloning). To fetch them again, run `python download_models.py --formats onnx` in `Desktop-ver`.
+1. Clone with **Git LFS** (`git lfs install` first): the models are in `app/src/main/assets/models`, so the
+   project is self-contained.
 2. **File > Open** the `Android-ver` folder and let Gradle sync.
 3. Run on a device, or **Build > Generate App Bundles or APKs > Build APK(s)**.
 
-The `bundleOcrModels` Gradle task copies the ONNX weights and `inference.yml` (character
-dictionary) of each model into the APK assets at build time, so the weights aren't stored twice in the repo.
+Each model folder holds `inference.onnx` (weights) and `inference.yml` (character dictionary); Gradle
+packs them into the APK as ordinary assets (kept uncompressed so ONNX Runtime can map them).
 Options in `gradle.properties` (or `-P` on the command line):
 
 | property | default | meaning |
 |---|---|---|
-| `ocrTiers` | `medium,small,tiny` | detector tiers to bundle. `small,tiny` makes the APK about 130 MB smaller |
-| `ocrModelsDir` | `../Desktop-ver/models` | where the models are read from |
+| `ocrTiers` | `medium,small,tiny` | detector tiers to bundle. `small,tiny` makes the APK about 140 MB smaller. Run `clean` after changing it |
+| `nexusUrl` | unset | Nexus group repository (e.g. `http://localhost:8081/repository/android-offline/`). When set, plugins and libraries come only from it, not from Google / Maven Central |
+| `nexusUser`, `nexusPassword` | unset | credentials for it, if needed. Keep them in `~/.gradle/gradle.properties` |
+
+**Building through a Nexus repository.** The wrapper downloads Gradle 9.2.1 from the local Nexus
+(`gradle-dist` hosted repo) and the libraries come from the `android-offline` hosted Maven repo, which
+holds this app's dependencies, so no internet is needed:
+```powershell
+.\gradlew assembleDebug -PnexusUrl=http://localhost:8081/repository/android-offline/
+```
+Anonymous read is enough; add `-PnexusUser=... -PnexusPassword=...` if your Nexus requires a login.
+A group repository that proxies Google, Maven Central and the plugin portal works as well.
+To use the public Gradle download instead, set `distributionUrl` in
+`gradle/wrapper/gradle-wrapper.properties` back to `https://services.gradle.org/distributions/gradle-9.2.1-bin.zip`.
+`build-offline.cmd` is the no-Nexus alternative: it uses the local bundle in `offline/`.
 
 Command line (uses Android Studio's JDK):
 ```powershell
@@ -49,8 +69,8 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 ```
 
 ## How it matches the desktop app
-`OcrEngine.kt` reimplements PaddleX's OCR pipeline step by step, so the same image gives the same
-text as `Desktop-ver`:
+`OcrEngine.java` reimplements PaddleX's OCR pipeline step by step, so the same image gives the same
+text as the original Python (PaddleX) app:
 
 | step | PaddleX (desktop) | Android |
 |---|---|---|
@@ -75,8 +95,19 @@ with the desktop app's output for the same pages (`androidTest/assets/expected`)
 | French, medium / small / tiny | 6 / 6 each | 0.51 / 0.23 / 0.26 s |
 | Multilingual, tiny | 12 / 12 | 0.10 s |
 | camera pages: page detection + flatten + OCR (small) | 6 / 6, corners within 1 px | 0.26 s |
+| Auto language (small) vs the matching language mode | Korean 12 / 12, Russian 6 / 6, German 6 / 6, French 0 / 6 (1.4% chars, see below) | 1.2-1.8 s |
 
-The Russian, German and French pages and goldens come from `Desktop-ver/make_android_fixtures.py`.
+The Russian, German and French pages and the goldens were produced with PaddleOCR (the original Python app, since removed from this repo).
+
+**How auto language picks a recognizer.** The usual line confidence (mean probability of the characters
+read) can't compare recognizers: a recognizer that doesn't know a script outputs confident blanks there
+and keeps only the digits or Latin words it knows, so it scores high. Auto mode instead sums the
+confidences of the characters read (Hangul and CJK count double, as they are twice as wide), so the
+recognizer that reads more of the line wins. On near ties (within 8%), the recognizer that won most lines
+of the page wins; this fixes Cyrillic read as look-alike Latin letters. On the French pages the
+multilingual model wins some "OEUVRE" lines, where the Latin model misreads the ligature too, just differently. On the 3
+mixed EN/CN/RU/DE/FR sample pages, auto mode has 2.6% character errors against the ground truth,
+versus 11.8% for the multilingual model, which can't read Cyrillic.
 
 Emulator timings only show the relative speed of the tiers; the emulator runs on a desktop CPU, so a phone
 is usually slower. The app defaults to **small**: it's about 2-3x faster than medium and gave the same text
@@ -88,12 +119,20 @@ default is 1920 px for speed. Choose "4000 px (same as desktop)" for identical r
 ## Layout
 ```
 app/src/main/java/com/ocrllm/scanner/
-  OcrEngine.kt        engine API, languages/tiers, model loading, reading order
-  TextDetector.kt     PP-OCRv6 detector + DB post-processing + Clipper offset port
-  TextRecognizer.kt   line crop, batched recognition, CTC decoding
-  Scanner.kt          page detection / perspective warp (port of scanner.py), image helpers
-  OcrViewModel.kt     runs OCR off the UI thread, keeps state across rotation
-  MainActivity.kt     CameraX preview/capture, live page outline, auto-capture, settings
-  QuadOverlayView.kt  page outline overlay
+  OcrEngine.java        engine API, tiers, model loading, reading order
+  Language.java         recognition languages and their models
+  OcrLine.java          one recognized line (text, score, box)
+  OcrResult.java        lines of one image plus the time taken
+  TextDetector.java     PP-OCRv6 detector + DB post-processing
+  ClipperOffset.java    port of pyclipper's round-join offset (box expansion)
+  TextRecognizer.java   line crop, batched recognition, CTC decoding
+  Scanner.java          page detection / perspective warp (port of scanner.py)
+  Images.java           Bitmap/Mat conversion, image decoding, box drawing
+  OcrSettings.java      language, tier, detection size, minimum score
+  UiState.java          screen state (image, text, status, busy, error)
+  OcrViewModel.java     runs OCR off the UI thread, keeps state across rotation
+  MainActivity.java     CameraX preview/capture, live page outline, auto-capture, settings
+  QuadOverlayView.java  page outline overlay
+  Samples.java          the bundled sample pages (app/src/main/assets/samples)
 app/src/androidTest/  on-device comparison with the desktop app
 ```
