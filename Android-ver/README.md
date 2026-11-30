@@ -46,15 +46,18 @@ Options in `gradle.properties` (or `-P` on the command line):
 | property | default | meaning |
 |---|---|---|
 | `ocrTiers` | `medium,small,tiny` | detector tiers to bundle. `small,tiny` makes the APK about 140 MB smaller. Run `clean` after changing it |
-| `nexusUrl` | unset | Nexus group repository (e.g. `http://localhost:8081/repository/android-offline/`). When set, plugins and libraries come only from it, not from Google / Maven Central |
+| `nexusUrl` | `http://localhost:8081/repository/maven-offline/` | Nexus repository. When set, plugins and libraries come only from it, not from Google / Maven Central. Pass `-PnexusUrl=` (empty) to use the public repositories instead |
 | `nexusUser`, `nexusPassword` | unset | credentials for it, if needed. Keep them in `~/.gradle/gradle.properties` |
 
 **Building through a Nexus repository.** The wrapper downloads Gradle 9.2.1 from the local Nexus
-(`gradle-dist` hosted repo) and the libraries come from the `android-offline` hosted Maven repo, which
-holds this app's dependencies, so no internet is needed:
+(`gradle-dist` hosted repo) and the libraries come from the `maven-offline` hosted Maven repo, which
+holds this app's dependencies, so no internet is needed. This is the
+default in `gradle.properties`, so a plain build works:
 ```powershell
-.\gradlew assembleDebug -PnexusUrl=http://localhost:8081/repository/android-offline/
+.\gradlew assembleDebug
 ```
+The Android SDK (platform `android-37.0`, build-tools 36.0.0) must already be installed; Gradle does
+not fetch it from Nexus. Point `sdk.dir` in `local.properties` (or `ANDROID_HOME`) at it.
 Anonymous read is enough; add `-PnexusUser=... -PnexusPassword=...` if your Nexus requires a login.
 A group repository that proxies Google, Maven Central and the plugin portal works as well.
 To use the public Gradle download instead, set `distributionUrl` in
