@@ -62,7 +62,6 @@ Anonymous read is enough; add `-PnexusUser=... -PnexusPassword=...` if your Nexu
 A group repository that proxies Google, Maven Central and the plugin portal works as well.
 To use the public Gradle download instead, set `distributionUrl` in
 `gradle/wrapper/gradle-wrapper.properties` back to `https://services.gradle.org/distributions/gradle-9.2.1-bin.zip`.
-`build-offline.cmd` is the no-Nexus alternative: it uses the local bundle in `offline/`.
 
 Command line (uses Android Studio's JDK):
 ```powershell

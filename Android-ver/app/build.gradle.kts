@@ -69,7 +69,7 @@ dependencies {
 
   constraints {
     // The app is plain Java, but AndroidX/CameraX pull these in transitively at older
-    // versions. Pin them to the versions the offline bundle (build-offline.cmd) carries.
+    // versions. Pin them to the versions the Nexus maven-offline repo carries.
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
   }
