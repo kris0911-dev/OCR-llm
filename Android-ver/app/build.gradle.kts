@@ -11,12 +11,12 @@ val skippedTiers = allTiers - ocrTiers.toSet()
 
 android {
   namespace = "com.ocrllm.scanner"
-  compileSdk { this.version = release(37) { minorApiLevel = 0 } }
+  compileSdk = 35
 
   defaultConfig {
     applicationId = "com.ocrllm.scanner"
     minSdk = 28
-    targetSdk = 37
+    targetSdk = 35
     versionCode = 1
     versionName = "1.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -76,4 +76,15 @@ dependencies {
 
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.test.runner)
+}
+
+configurations.configureEach {
+  resolutionStrategy.eachDependency {
+    // viewBinding makes AGP add androidx.databinding:viewbinding at the AGP version (8.7.3),
+    // which the Nexus maven-offline repo does not have. 9.0.1 is the same single interface.
+    if (requested.group == "androidx.databinding" && requested.name == "viewbinding") {
+      useVersion("9.0.1")
+      because("viewbinding 8.7.3 is not in the Nexus maven-offline repo")
+    }
+  }
 }

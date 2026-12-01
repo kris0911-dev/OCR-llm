@@ -34,9 +34,15 @@ Or copy the file to the phone and open it (allow "Install unknown apps" for your
 The APK is signed with a local debug key, so it installs directly. Use your own key before publishing it to a store.
 
 ## Build with Android Studio
+Toolchain: Android Gradle Plugin 8.7.3, Gradle 8.9, compile/target SDK 35 (build-tools 34.0.0),
+**JDK 17 or 21**, Android Studio **Ladybug (2024.2.1) or newer**.
+
 1. Clone with **Git LFS** (`git lfs install` first): the models are in `app/src/main/assets/models`, so the
    project is self-contained.
 2. **File > Open** the `Android-ver` folder and let Gradle sync.
+   Gradle 8.9 cannot run on Java 23 or newer. Ladybug bundles Java 21 and works as is; newer Android
+   Studio versions bundle Java 25, so set **Settings > Build, Execution, Deployment > Build Tools >
+   Gradle > Gradle JDK** to a JDK 17 or 21 first, or the sync fails.
 3. Run on a device, or **Build > Generate App Bundles or APKs > Build APK(s)**.
 
 Each model folder holds `inference.onnx` (weights) and `inference.yml` (character dictionary); Gradle
@@ -49,23 +55,26 @@ Options in `gradle.properties` (or `-P` on the command line):
 | `nexusUrl` | `http://localhost:8081/repository/maven-offline/` | Nexus repository. When set, plugins and libraries come only from it, not from Google / Maven Central. Pass `-PnexusUrl=` (empty) to use the public repositories instead |
 | `nexusUser`, `nexusPassword` | unset | credentials for it, if needed. Keep them in `~/.gradle/gradle.properties` |
 
-**Building through a Nexus repository.** The wrapper downloads Gradle 9.2.1 from the local Nexus
+**Building through a Nexus repository.** The wrapper downloads Gradle 8.9 from the local Nexus
 (`gradle-dist` hosted repo) and the libraries come from the `maven-offline` hosted Maven repo, which
 holds this app's dependencies, so no internet is needed. This is the
 default in `gradle.properties`, so a plain build works:
 ```powershell
 .\gradlew assembleDebug
 ```
-The Android SDK (platform `android-37.0`, build-tools 36.0.0) must already be installed; Gradle does
+The Android SDK (platform `android-35`, build-tools 34.0.0) must already be installed; Gradle does
 not fetch it from Nexus. Point `sdk.dir` in `local.properties` (or `ANDROID_HOME`) at it.
 Anonymous read is enough; add `-PnexusUser=... -PnexusPassword=...` if your Nexus requires a login.
 A group repository that proxies Google, Maven Central and the plugin portal works as well.
 To use the public Gradle download instead, set `distributionUrl` in
-`gradle/wrapper/gradle-wrapper.properties` back to `https://services.gradle.org/distributions/gradle-9.2.1-bin.zip`.
+`gradle/wrapper/gradle-wrapper.properties` back to `https://services.gradle.org/distributions/gradle-8.9-bin.zip`.
+Two artifacts the Nexus lacks are replaced by close versions it has: Kotlin stdlib/reflect 1.9.23 by
+1.9.20 on the build classpath (`build.gradle.kts`), and `androidx.databinding:viewbinding` 8.7.3 by
+9.0.1 (`app/build.gradle.kts`).
 
-Command line (uses Android Studio's JDK):
+Command line (needs a JDK 17 or 21; Gradle 8.9 does not run on Java 23+):
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+$env:JAVA_HOME = "C:\path\to\jdk-21"
 .\gradlew assembleRelease            # app\build\outputs\apk\release\app-release.apk
 .\gradlew connectedDebugAndroidTest  # on-device test vs desktop output (needs a device/emulator)
 ```
